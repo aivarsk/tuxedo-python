@@ -293,8 +293,14 @@ static py::object to_py(FBFR32 *fbfr, FLDLEN32 buflen = 0) {
       case FLD_STRING:
         val.append(
 #if PY_MAJOR_VERSION >= 3
-            py::reinterpret_steal<py::str>(
-                PyUnicode_DecodeLocale(value.get(), "surrogateescape"))
+            [&] {
+              PyObject *s = PyUnicode_DecodeUTF8(value.get(), len - 1,
+                                                 "surrogateescape");
+              if (s == nullptr) {
+                throw py::error_already_set();
+              }
+              return py::reinterpret_steal<py::str>(s);
+            }()
 #else
             py::bytes(value.get(), len - 1)
 #endif
@@ -357,8 +363,14 @@ static void from_py1(xatmibuf &buf, FLDID32 fieldid, FLDOCC32 oc,
     });
   } else if (py::isinstance<py::str>(obj)) {
 #if PY_MAJOR_VERSION >= 3
-    py::bytes b = py::reinterpret_steal<py::bytes>(
-        PyUnicode_EncodeLocale(obj.ptr(), "surrogateescape"));
+    // UTF-8 regardless of the process locale; surrogateescape keeps
+    // undecodable bytes lossless
+    PyObject *enc =
+        PyUnicode_AsEncodedString(obj.ptr(), "utf-8", "surrogateescape");
+    if (enc == nullptr) {
+      throw py::error_already_set();
+    }
+    py::bytes b = py::reinterpret_steal<py::bytes>(enc);
     std::string val(PyBytes_AsString(b.ptr()), PyBytes_Size(b.ptr()));
 #else
     if (PyUnicode_Check(obj.ptr())) {
