@@ -549,6 +549,14 @@ static int pytpacall(const char *svc, py::object idata, long flags) {
   return rc;
 }
 
+static void pytpcancel(int cd) {
+  with_context();
+  py::gil_scoped_release release;
+  if (tpcancel(cd) == -1) {
+    throw xatmi_exception(tperrno);
+  }
+}
+
 static pytpreply pytpgetrply(int cd, long flags) {
   with_context();
   xatmibuf out("FML32", 1024);
@@ -1165,6 +1173,8 @@ PYBIND11_MODULE(tuxedowsc, m) {
 
   m.def("tpacall", &pytpacall, "Routine for sending a service request",
         py::arg("svc"), py::arg("idata"), py::arg("flags") = 0);
+  m.def("tpcancel", &pytpcancel, "Cancels an outstanding request",
+        py::arg("cd"));
   m.def("tpgetrply", &pytpgetrply,
         "Routine for getting a reply from a previous request", py::arg("cd"),
         py::arg("flags") = 0);
