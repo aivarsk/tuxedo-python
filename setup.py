@@ -5,7 +5,7 @@ import sys
 import setuptools
 
 __name__ = 'tuxedo'
-__version__ = '1.0.14'
+__version__ = '1.0.15'
 
 class get_pybind_include(object):
     """Helper class to determine the pybind11 include path
@@ -130,8 +130,8 @@ setup(
     author_email='aivars.kalvans@gmail.com',
     url='https://github.com/aivarsk/tuxedo-python',
     description='Python3 bindings for writing Oracle Tuxedo clients and servers',
-    long_description=open('README.rst').read(),
-    long_description_content_type='text/x-rst',
+    long_description=open('README.md').read(),
+    long_description_content_type='text/markdown',
     ext_modules=ext_modules,
     setup_requires=['pybind11>=2.4'],
     cmdclass={'build_ext': BuildExt},
