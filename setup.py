@@ -131,6 +131,7 @@ setup(
     url='https://github.com/aivarsk/tuxedo-python',
     description='Python3 bindings for writing Oracle Tuxedo clients and servers',
     long_description=open('README.rst').read(),
+    long_description_content_type='text/x-rst',
     ext_modules=ext_modules,
     setup_requires=['pybind11>=2.4'],
     cmdclass={'build_ext': BuildExt},
