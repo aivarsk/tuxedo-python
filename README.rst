@@ -350,6 +350,17 @@ Build with ``-lwsc`` (the ``tuxedowsc`` module) and connect with
   t.tpinit(None)
   print(t.tpcall('PING', b'hi').data)
 
+Optional UTF-8 conversion
+-------------------------
+
+Python 3 FML32 strings use the locale encoding by default, preserving the
+previous behavior. To use UTF-8 with ``surrogateescape`` on both input and
+output, build with ``TUXEDO_PYTHON_UTF8=1``:
+
+.. code:: sh
+
+  CFLAGS="-DTUXEDO_PYTHON_UTF8=1" python -m pip install .
+
 Message queuing (/Q)
 --------------------
 
